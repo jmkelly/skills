@@ -201,7 +201,7 @@ def test_score_math_and_break_gate(patched, monkeypatch):
     queue = ds.QUEUE
     fake_subprocess(monkeypatch, {})
     write_report(patched, sample_mutation_report(survived=1, killed=4))
-    assert run_main(monkeypatch) == 0  # 80% >= default break 25
+    assert run_main(monkeypatch) == 0  # 80% == default break 80 (boundary pass)
     md = queue.read_text()
     assert "80.0" in md
     assert "Program.cs — 1 survived" in md
@@ -241,12 +241,12 @@ def test_main_runs_every_test_project(patched_two_projects, monkeypatch):
 
     monkeypatch.setattr(ds.subprocess, "run", run)
     write_report(a, sample_mutation_report(survived=0, killed=2))
-    write_report(b, sample_mutation_report(survived=1, killed=3))
-    assert run_main(monkeypatch) == 0  # 100% and 75% both >= default break 25
+    write_report(b, sample_mutation_report(survived=1, killed=4))
+    assert run_main(monkeypatch) == 0  # 100% and 80% both >= default break 80
     assert [cwd for _, cwd in calls] == [a, b]
     md = (ds.REPO / "stryker-queue.md").read_text()
     assert "## A.Tests" in md and "## B.Tests" in md
-    assert "100.0" in md and "75.0" in md
+    assert "100.0" in md and "80.0" in md
 
 
 def test_main_fails_when_any_project_below_break(patched_two_projects, monkeypatch):
@@ -254,7 +254,7 @@ def test_main_fails_when_any_project_below_break(patched_two_projects, monkeypat
     monkeypatch.setattr(ds.subprocess, "run",
                         lambda *args, **kw: subprocess.CompletedProcess([], 0))
     write_report(a, sample_mutation_report(survived=0, killed=2))
-    write_report(b, sample_mutation_report(survived=4, killed=1))  # 20% < break 25
+    write_report(b, sample_mutation_report(survived=4, killed=1))  # 20% < break 80
     assert run_main(monkeypatch) == 1
     md = (ds.REPO / "stryker-queue.md").read_text()
     assert "## B.Tests" in md
@@ -284,7 +284,7 @@ def test_below_break_exit_still_writes_queue(patched, monkeypatch):
     # report, write the queue, and let its own gate return 1 (not pass the raw
     # exit code through before recording the survivors).
     fake_subprocess(monkeypatch, {}, returncode=2)
-    write_report(patched, sample_mutation_report(survived=4, killed=1))  # 20% < 25
+    write_report(patched, sample_mutation_report(survived=4, killed=1))  # 20% < 80
     assert run_main(monkeypatch) == 1
     assert "## Proj.Tests" in ds.QUEUE.read_text()
 
@@ -294,7 +294,7 @@ def test_below_break_exit_still_writes_queue(patched, monkeypatch):
 def test_report_json_shape(patched, monkeypatch):
     """The structured companion artifact carries score, gate, and survivors."""
     fake_subprocess(monkeypatch, {}, returncode=0)
-    write_report(patched, sample_mutation_report(survived=2, killed=3))
+    write_report(patched, sample_mutation_report(survived=2, killed=8))
     assert run_main(monkeypatch) == 0
     data = json.loads(ds.REPORT.read_text())
     assert data["tool"] == "dotnet-stryker"
@@ -302,15 +302,15 @@ def test_report_json_shape(patched, monkeypatch):
     project = data["projects"][0]
     assert project["name"] == "Proj.Tests"
     assert project["passed"] is True
-    assert project["killed"] == 3 and project["survived"] == 2
-    assert project["thresholds"]["break"] == 25
+    assert project["killed"] == 8 and project["survived"] == 2
+    assert project["thresholds"]["break"] == 80
     assert list(project["files"]) == ["/repo/Proj.Lib/Program.cs"]
     assert [m["line"] for m in project["files"]["/repo/Proj.Lib/Program.cs"]] == [7, 7]
 
 
 def test_report_json_marks_below_break_failing(patched, monkeypatch):
     fake_subprocess(monkeypatch, {}, returncode=2)
-    write_report(patched, sample_mutation_report(survived=4, killed=1))  # 20% < 25
+    write_report(patched, sample_mutation_report(survived=4, killed=1))  # 20% < 80
     assert run_main(monkeypatch) == 1
     project = json.loads(ds.REPORT.read_text())["projects"][0]
     assert project["passed"] is False

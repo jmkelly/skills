@@ -44,7 +44,9 @@ from pathlib import Path
 TOOL = "dotnet-stryker"
 # Generic thresholds for repos without their own stryker-config.json; repos pin
 # their own policy (project under test, break level) in the test project dir.
-DEFAULT_THRESHOLDS = {"high": 80, "low": 60, "break": 25}
+# 80% mutation-score target per Stryker's docs; Stryker requires break <= low
+# <= high (equal values allowed), so all three sit at 80.
+DEFAULT_THRESHOLDS = {"high": 80, "low": 80, "break": 80}
 PROJECT_REF_RE = re.compile(r'<ProjectReference\s+Include="([^"]+)"')
 
 
