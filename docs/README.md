@@ -26,6 +26,14 @@ Agent skills for the [pi](https://github.com/badlogic/pi) LLM harness and other 
 
 All MIT © Lauren Tan.
 
+## Prompt templates
+
+Slash commands for pi, symlinked into `~/.pi/agent/prompts/`.
+
+| Template | What it does | Source |
+|---|---|---|
+| [`prompts/luke.md`](prompts/luke.md) — `/luke <task>` | Coding style prompt: happy-path-first orchestration, deep modules, type-driven invariants, and evidence-before-complexity design. | [Hona's "Code like Luke" gist](https://gist.github.com/Hona/53142c07c9decb735392f132ace34003) |
+
 ## License
 
 Per-component MIT, one `LICENSE` per component: © James Kelly for the repo, `kelso-mode`, `quality-loop`, and `jev-decisions`; © Lauren Tan for the bundled leaves; © Matt Pocock for `writing-for-agents`.
