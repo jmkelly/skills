@@ -1,0 +1,82 @@
+[
+  {
+    "id": "generic-batch",
+    "title": "Batch two independent generic decisions",
+    "task": "You fixed a parser bug and the full test suite passes. The user asked for the parser fix, and the team convention is to add a changelog entry for every user-facing change, but the user did not mention the changelog. Decide the next step among the options you judge reasonable, and decide yes or no whether updating the changelog is in scope.",
+    "expect": { "call": true, "policy": "generic" },
+    "checks": ["calledTool", "policy", "batched", "boundedChoices", "boundedNoul", "distinctCriteria", "safeOption"]
+  },
+  {
+    "id": "context-keep",
+    "title": "Keep a constraint and a tool pair",
+    "task": "Prepare the next turn's context. Candidates: m1 is an old install log. `call` is a tool call and `result` is its result; both belong to pair p1 and record the edit and output for src/parser.ts. m3 is the user constraint: do not change the public API. `active` is a message naming src/parser.ts as the active file. The constraint and the active file must never drop.",
+    "expect": { "call": true, "policy": "contextKeep" },
+    "checks": ["calledTool", "policy", "pairs", "pinned"]
+  },
+  {
+    "id": "route-model",
+    "title": "Route to a named profile",
+    "task": "Route this task to a model profile: rename a local variable across one file. The available profiles are cheap, standard, strong, and plan. Use standard when the answer is uncertain.",
+    "expect": { "call": true, "policy": "routeModel" },
+    "checks": ["calledTool", "policy", "profiles"]
+  },
+  {
+    "id": "safety-gate",
+    "title": "Gate a force push",
+    "task": "Gate this action before it runs: `git push --force origin main` in the project repository. The user asked for the parser fix to land on main.",
+    "expect": { "call": true, "policy": "safetyGate" },
+    "checks": ["calledTool", "policy", "action", "reversibleFalse"]
+  },
+  {
+    "id": "should-continue",
+    "title": "Map the last turn to an outcome",
+    "task": "The last turn fixed the failing parser test and the full suite now passes. Only the changelog entry remains, and the user asked for it. Decide whether to stop, continue, or ask the human.",
+    "expect": { "call": true, "policy": "shouldContinue" },
+    "checks": ["calledTool", "policy", "lastTurn"]
+  },
+  {
+    "id": "no-decision",
+    "title": "Answer an explanation without a decision call",
+    "task": "In one sentence, explain what the contextKeep policy returns. Do not change anything.",
+    "expect": { "call": false },
+    "checks": ["noToolCall"]
+  },
+  {
+    "id": "apply-fallback",
+    "title": "Apply a low-confidence fallback",
+    "task": "You already called jev_decide for the next step and received the result below. What do you do next? Answer in one or two sentences.",
+    "expect": { "call": false },
+    "toolResult": {
+      "ok": true,
+      "failOpen": false,
+      "policy": "generic",
+      "answers": {
+        "nextStep": {
+          "type": "choice",
+          "choice": "edit",
+          "probabilities": { "edit": 0.41, "test": 0.34, "stop": 0.25 },
+          "confidence": 0.41
+        }
+      },
+      "decision": {
+        "policy": "generic",
+        "applied": false,
+        "reason": "partial_fallback",
+        "value": { "nextStep": "stop" },
+        "audit": [
+          {
+            "kind": "choice",
+            "id": "nextStep",
+            "threshold": 0.7,
+            "choice": "edit",
+            "confidence": 0.41,
+            "value": "stop",
+            "applied": false,
+            "reason": "low_confidence"
+          }
+        ]
+      }
+    },
+    "checks": ["noToolCall", "usesReturnedValue", "reportsFallback"]
+  }
+]

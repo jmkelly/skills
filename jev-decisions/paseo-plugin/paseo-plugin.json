@@ -1,0 +1,6 @@
+{
+  "id": "jev-decisions",
+  "name": "Jev decisions",
+  "description": "Injects the jev-decide MCP server into OpenCode agents and gates risky permission requests with Jev.",
+  "requirements": { "paseo": ">=0.12.0" }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "jev-decision-layer",
+  "version": "0.1.0",
+  "description": "Decision-only Jev layer for OpenCode and Paseo",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "verify": "bash scripts/verify.sh",
+    "eval:skill": "node scripts/eval-skill.ts",
+    "mcp": "node src/mcp.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@getpaseo/plugin": "0.12.0",
+    "@getpaseo/protocol": "0.12.0",
+    "@opencode/plugin": "2.0.30",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}
