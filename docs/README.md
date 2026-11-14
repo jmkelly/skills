@@ -11,6 +11,7 @@ Agent skills for the [pi](https://github.com/badlogic/pi) LLM harness and other 
 | [`kelso-mode`](../kelso-mode/SKILL.md) | Trigger routing, the principles catalog, subagent defaults, autonomy, reply and comment style, and beads-based playbook mechanics. | Asked to work in kelso mode. | MIT © James Kelly |
 | [`quality-loop`](../quality-loop/README.md) | Deterministic quality gates for **.NET** and **Python** repos — CRAP < 10 per method/function, metrics (radon / Dependably.CodeMetrics), Stryker mutation testing — plus a two-agent loop (verifier + implementor) that drives the gates green. Stack auto-detected; gates exit 0/1, offenders land in `crap-queue.md` / `metrics-queue.md` / `stryker-queue.md`. | Asked to run the quality loop or an audit; a queue reports offenders; the gates or their tooling are mentioned. | MIT © James Kelly |
 | [`writing-for-agents`](../writing-for-agents/SKILL.md) | Reference for writing documents agents consume: skills, `AGENTS.md` / `CLAUDE.md`, docs reached by a pointer. Covers context pointers, the two loads (context vs cognitive), and information hierarchy; see [`SKILL-MECHANICS.md`](../writing-for-agents/SKILL-MECHANICS.md) for skill packaging. Upstream: [mattpocock/skills](https://github.com/mattpocock/skills). | Creating or editing skills, or modifying `AGENTS.md` / `CLAUDE.md`. | MIT © Matt Pocock |
+| [`premium-ui`](../premium-ui/SKILL.md) | Brand-first UI polish: point of view, slop audit, seven-point pass, and preflight. | Asked to make a generic or AI-generated UI feel premium; a screen looks cheap or samey. | MIT © James Kelly |
 | [`jev-decisions`](../jev-decisions/SKILL.md) | Decision-only layer for OpenCode and Paseo: bound each decision, call `jev_decide` for a typed answer, apply it, and write the artifact. Ships the MCP server, harness plugins, and an LLM-judge eval. | An agent is about to choose, rank, approve, reject, include, exclude, continue, or stop; implementation, scope, review, planning, advice, or next-step work. | MIT © James Kelly |
 
 ## Bundled leaves
@@ -36,4 +37,4 @@ Slash commands for pi, symlinked into `~/.pi/agent/prompts/`.
 
 ## License
 
-Per-component MIT, one `LICENSE` per component: © James Kelly for the repo, `kelso-mode`, `quality-loop`, and `jev-decisions`; © Lauren Tan for the bundled leaves; © Matt Pocock for `writing-for-agents`.
+Per-component MIT, one `LICENSE` per component: © James Kelly for the repo, `kelso-mode`, `quality-loop`, `premium-ui`, and `jev-decisions`; © Lauren Tan for the bundled leaves; © Matt Pocock for `writing-for-agents`.

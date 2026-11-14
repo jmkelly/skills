@@ -18,6 +18,7 @@ Triggers:
 
 - Running the quality loop, a repo audit, or acting on a gate queue (`crap-queue.md`, `metrics-queue.md`, `stryker-queue.md`) → the **quality-loop** skill.
 - Creating or editing a skill, or modifying `AGENTS.md` / `CLAUDE.md` → the **writing-for-agents** skill.
+- Making a generated or generic UI feel premium, or removing AI-slop patterns → the **premium-ui** skill.
 
 ## Principles
 
