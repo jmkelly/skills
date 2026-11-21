@@ -13,6 +13,7 @@ Agent skills for the [pi](https://github.com/badlogic/pi) LLM harness and other 
 | [`writing-for-agents`](../writing-for-agents/SKILL.md) | Reference for writing documents agents consume: skills, `AGENTS.md` / `CLAUDE.md`, docs reached by a pointer. Covers context pointers, the two loads (context vs cognitive), and information hierarchy; see [`SKILL-MECHANICS.md`](../writing-for-agents/SKILL-MECHANICS.md) for skill packaging. Upstream: [mattpocock/skills](https://github.com/mattpocock/skills). | Creating or editing skills, or modifying `AGENTS.md` / `CLAUDE.md`. | MIT © Matt Pocock |
 | [`premium-ui`](../premium-ui/SKILL.md) | Brand-first UI polish: point of view, slop audit, seven-point pass, and preflight. | Asked to make a generic or AI-generated UI feel premium; a screen looks cheap or samey. | MIT © James Kelly |
 | [`jev-decisions`](../jev-decisions/SKILL.md) | Decision-only layer for OpenCode and Paseo: bound each decision, call `jev_decide` for a typed answer, apply it, and write the artifact. Ships the MCP server, harness plugins, and an LLM-judge eval. | An agent is about to choose, rank, approve, reject, include, exclude, continue, or stop; implementation, scope, review, planning, advice, or next-step work. | MIT © James Kelly |
+| [`browser-layout-probe`](../browser-layout-probe/SKILL.md) | Playwright geometry probe for flashing, jumping, overlap, and mobile keyboard layout glitches, plus the rule for turning the repro into a regression test. | A page flashes or jumps while typing, scrolling, resizing, or opening a keyboard. | MIT © James Kelly |
 
 ## Bundled leaves
 
@@ -37,4 +38,4 @@ Slash commands for pi, symlinked into `~/.pi/agent/prompts/`.
 
 ## License
 
-Per-component MIT, one `LICENSE` per component: © James Kelly for the repo, `kelso-mode`, `quality-loop`, `premium-ui`, and `jev-decisions`; © Lauren Tan for the bundled leaves; © Matt Pocock for `writing-for-agents`.
+Per-component MIT, one `LICENSE` per component: © James Kelly for the repo, `kelso-mode`, `quality-loop`, `premium-ui`, `jev-decisions`, and `browser-layout-probe`; © Lauren Tan for the bundled leaves; © Matt Pocock for `writing-for-agents`.
