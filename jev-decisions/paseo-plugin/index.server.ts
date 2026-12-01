@@ -31,16 +31,20 @@ export default function contribute(server: PluginServerContext) {
     injectAgentCreate(request, { mcpEntry, command: process.execPath, env: process.env }),
   );
   server.before("agent.session_open", ({ request }) => injectSessionOpen(request, { env: process.env }));
-  server.on("agent.permission_requested", async (event, context) => {
-    const response = await gatePermission(event.request, (input) => decide(input, client));
-    if (!response) return;
-    try {
-      const agent = context.paseo.agents.ref(event.agent.id);
-      await agent.respondToPermission({ requestId: event.request.id, response });
-    } catch {
-      return;
-    }
-  });
+
+  const mode = client.config.safetyGate ?? "off";
+  if (mode !== "off") {
+    server.on("agent.permission_requested", async (event, context) => {
+      const response = await gatePermission(event.request, (input) => decide(input, client), mode);
+      if (!response) return;
+      try {
+        const agent = context.paseo.agents.ref(event.agent.id);
+        await agent.respondToPermission({ requestId: event.request.id, response });
+      } catch {
+        return;
+      }
+    });
+  }
 
   return () => {};
 }

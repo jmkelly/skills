@@ -163,3 +163,25 @@ test("risky allow decisions are evaluated and can be denied", async () => {
   assert.equal(result.effect, "deny");
   assert.equal(calls, 1);
 });
+
+test("off mode skips the permission gate and never calls Jev", async () => {
+  let calls = 0;
+  const result = await evaluatePermission(
+    event({ action: "bash", resources: ["rm -rf /tmp/build"], effect: "allow" }),
+    async () => {
+      calls += 1;
+      return decision("deny");
+    },
+    "off",
+  );
+  assert.equal(result.effect, "allow");
+  assert.equal(calls, 0);
+});
+
+test("deny mode denies but never turns an allowed action into an ask", async () => {
+  const allowed = await evaluatePermission(event(), decideWith(answers(0.02)), "deny");
+  assert.equal(allowed.effect, "allow");
+
+  const denied = await evaluatePermission(event(), decideWith(answers(0.97)), "deny");
+  assert.equal(denied.effect, "deny");
+});

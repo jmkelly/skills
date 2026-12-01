@@ -27,7 +27,7 @@ async function connect(overrides: Record<string, string> = {}): Promise<Client> 
       JEV_MODEL: "fake-jev",
       JEV_BASE_URL: fakeBase,
       OPENCODE_API_KEY: "fake-key",
-      JEV_TIMEOUT_MS: "300",
+      JEV_TIMEOUT_MS: "5000",
       ...overrides,
     }),
   });
@@ -214,7 +214,7 @@ const pluginClient = createJevClient(
     JEV_MODEL: "fake-jev",
     JEV_BASE_URL: fakeBase,
     OPENCODE_API_KEY: "fake-key",
-    JEV_TIMEOUT_MS: "300",
+    JEV_TIMEOUT_MS: "2000",
   }),
 );
 

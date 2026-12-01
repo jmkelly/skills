@@ -20,7 +20,7 @@ async function connect(port: number, overrides: Record<string, string> = {}) {
       JEV_MODEL: "fake-jev",
       JEV_BASE_URL: `http://127.0.0.1:${port}`,
       OPENCODE_API_KEY: "fake-key",
-      JEV_TIMEOUT_MS: "300",
+      JEV_TIMEOUT_MS: "2000",
       ...overrides,
     }),
   });

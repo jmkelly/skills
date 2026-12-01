@@ -73,6 +73,7 @@ TypeSafe direct access uses `https://api.typesafe.ai/v1/systemone`, `TYPESAFE_AP
 | `JEV_BASE_URL` | provider endpoint | Override for a proxy or test server |
 | `JEV_TIMEOUT_MS` | `2000` | Request timeout |
 | `JEV_MAX_STATE_CHARS` | `24000` | Refuse an oversized state |
+| `JEV_SAFETY_GATE` | `off` | `off`, `deny`, or `ask`; see [automatic permission gate](#automatic-permission-gate) |
 | `OPENCODE_API_KEY` | OpenCode auth store | Zen key |
 | `TYPESAFE_API_KEY` | none | TypeSafe key |
 | `OPENCODE_AUTH_FILE` | `~/.local/share/opencode/auth.json` | Override the auth store path |
@@ -109,10 +110,18 @@ Any MCP client can start the same command. The tool schema and every policy are 
 
 ## OpenCode plugin
 
-`src/opencode.ts` registers a native `jev_decide` tool and a `permission.evaluate` hook. The hook
-lets Jev deny a clearly destructive action and auto-allow only an explicitly reversible low risk
-action. A low confidence result stays pending for the human, and a Jev failure leaves the request
-unchanged.
+`src/opencode.ts` registers a native `jev_decide` tool. It also has an automatic permission hook,
+disabled by default because an unattended worker that gets an `ask` cannot continue.
+
+## Automatic permission gate
+
+Set `JEV_SAFETY_GATE` to choose how the permission hook behaves:
+
+| Value | Behavior |
+| --- | --- |
+| `off` (default) | No permission hook runs. The `jev_decide` tool still works. |
+| `deny` | Jev may deny a clearly destructive action. It never turns an allowed action into an `ask` and never auto-allows. |
+| `ask` | The full gate: deny, ask on low confidence or a non-reversible action, and auto-allow an explicitly reversible low risk action. |
 
 The hook evaluates only a request that is already pending, carries destructive metadata, or matches
 a risky command pattern. Routine allowed actions and the `jev_decide` tool itself never reach Jev.
@@ -140,16 +149,17 @@ paseo plugin install /absolute/path/to/skills/jev-decisions/paseo-plugin
 ```
 
 The plugin reads `JEV_PROVIDER`, `JEV_MODEL`, `JEV_BASE_URL`, `JEV_TIMEOUT_MS`,
-`JEV_MAX_STATE_CHARS`, and the matching API key from the daemon environment. It never forwards the
-other provider's key.
+`JEV_MAX_STATE_CHARS`, `JEV_SAFETY_GATE`, and the matching API key from the daemon environment. It
+never forwards the other provider's key.
 
 Three hooks do the work.
 
 - `agent.create` adds the `jev-decide` stdio MCP server when the provider is `opencode`.
 - `agent.session_open` adds the Jev environment to the session.
-- `agent.permission_requested` evaluates risky tool requests and denies only a high confidence
-  destructive result. A low confidence request stays pending for the human, and a Jev failure leaves
-  it unchanged.
+- `agent.permission_requested` is registered only when `JEV_SAFETY_GATE` is `deny` or `ask`. It
+  evaluates risky tool requests and denies only a high confidence destructive result. A low
+  confidence request stays pending for the human, and a Jev failure leaves it unchanged. With the
+  default `off`, the hook is not registered and no worker is blocked by Jev.
 
 The Paseo plugin vendors the core under `paseo-plugin/server/core/` because Paseo only accepts plugin
 modules under `client/`, `server/`, or `shared/`. Run `scripts/sync-paseo-core.sh` after changing

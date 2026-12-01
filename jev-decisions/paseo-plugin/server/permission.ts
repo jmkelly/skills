@@ -2,6 +2,7 @@ import type { AgentPermissionRequest, AgentPermissionResponse } from "@getpaseo/
 import type { DecideResponse } from "./core/decide.ts";
 import { RISKY_ACTION_PATTERN } from "./core/policies.ts";
 import type { DecideInput } from "./core/tool-schema.ts";
+import type { SafetyGateMode } from "./core/types.ts";
 
 export type GateDecide = (input: DecideInput) => Promise<DecideResponse>;
 
@@ -19,8 +20,9 @@ export function isRiskyToolRequest(request: AgentPermissionRequest): boolean {
 export async function gatePermission(
   request: AgentPermissionRequest,
   decideFn: GateDecide,
+  mode: SafetyGateMode = "ask",
 ): Promise<AgentPermissionResponse | undefined> {
-  if (!isRiskyToolRequest(request)) return undefined;
+  if (mode === "off" || !isRiskyToolRequest(request)) return undefined;
   try {
     const action = permissionAction(request);
     const response = await decideFn({

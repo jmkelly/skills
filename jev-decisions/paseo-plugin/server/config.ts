@@ -30,7 +30,7 @@ export function jevEnv(env: Environment): Record<string, string> {
   const keyName = provider === "typesafe" ? "TYPESAFE_API_KEY" : "OPENCODE_API_KEY";
   const key = env[keyName];
   if (key) values[keyName] = key;
-  for (const name of ["JEV_BASE_URL", "JEV_TIMEOUT_MS", "JEV_MAX_STATE_CHARS"]) {
+  for (const name of ["JEV_BASE_URL", "JEV_TIMEOUT_MS", "JEV_MAX_STATE_CHARS", "JEV_SAFETY_GATE"]) {
     const value = env[name];
     if (value) values[name] = value;
   }

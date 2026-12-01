@@ -3,6 +3,7 @@ import { decide, type DecideResponse } from "./decide.ts";
 import { createJevClient, parseConfig } from "./jev.ts";
 import { RISKY_ACTION_PATTERN } from "./policies.ts";
 import { decideInputJsonSchema, decideInputSchema, TOOL_DESCRIPTION, type DecideInput } from "./tool-schema.ts";
+import type { SafetyGateMode } from "./types.ts";
 
 export type PermissionEffect = "allow" | "ask" | "deny";
 
@@ -36,15 +37,23 @@ function permissionState(event: PermissionEventLike): string {
   });
 }
 
-export function shouldEvaluatePermission(event: PermissionEventLike): boolean {
+export function shouldEvaluatePermission(
+  event: PermissionEventLike,
+  mode: SafetyGateMode = "ask",
+): boolean {
+  if (mode === "off") return false;
   if (/jev[-_]decide/i.test(event.action)) return false;
   if (event.metadata?.destructive === true) return true;
   if (event.effect === "ask") return true;
   return RISKY_ACTION_PATTERN.test(`${event.action} ${event.resources.join(" ")}`);
 }
 
-export async function evaluatePermission(event: PermissionEventLike, decideFn: DecideFn): Promise<PermissionEventLike> {
-  if (!shouldEvaluatePermission(event)) return event;
+export async function evaluatePermission(
+  event: PermissionEventLike,
+  decideFn: DecideFn,
+  mode: SafetyGateMode = "ask",
+): Promise<PermissionEventLike> {
+  if (!shouldEvaluatePermission(event, mode)) return event;
   try {
     const response = await decideFn({
       state: permissionState(event),
@@ -61,6 +70,7 @@ export async function evaluatePermission(event: PermissionEventLike, decideFn: D
       event.message = `Jev safety gate denied this action (${response.decision.reason}).`;
       return event;
     }
+    if (mode === "deny") return event;
     if (effect === "ask") {
       event.effect = "ask";
       event.message = `Jev safety gate is not confident enough to decide (${response.decision.reason}).`;
@@ -78,9 +88,9 @@ export async function evaluatePermission(event: PermissionEventLike, decideFn: D
   }
 }
 
-export function createPermissionHook(decideFn: DecideFn) {
+export function createPermissionHook(decideFn: DecideFn, mode: SafetyGateMode = "ask") {
   return async (event: PermissionEventLike): Promise<void> => {
-    await evaluatePermission(event, decideFn);
+    await evaluatePermission(event, decideFn, mode);
   };
 }
 
@@ -113,9 +123,12 @@ export const plugin = Plugin.define({
       });
     });
 
-    await ctx.permission.hook("evaluate", async (event) => {
-      await evaluatePermission(event, (input) => decide(input, client));
-    });
+    const mode = client.config.safetyGate ?? "off";
+    if (mode !== "off") {
+      await ctx.permission.hook("evaluate", async (event) => {
+        await evaluatePermission(event, (input) => decide(input, client), mode);
+      });
+    }
   },
 });
 

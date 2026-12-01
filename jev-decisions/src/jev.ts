@@ -13,6 +13,7 @@ import type {
   NoulAnswer,
   Question,
   QuestionSet,
+  SafetyGateMode,
   ScoreAnswer,
 } from "./types.ts";
 
@@ -39,6 +40,19 @@ function positiveInt(value: string | undefined, fallback: number): number {
   if (value === undefined) return fallback;
   const parsed = Number(value);
   return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : fallback;
+}
+
+export function parseSafetyGateMode(value: string | undefined): SafetyGateMode {
+  switch (value?.trim().toLowerCase()) {
+    case "deny":
+      return "deny";
+    case "ask":
+    case "enforce":
+    case "on":
+      return "ask";
+    default:
+      return "off";
+  }
 }
 
 export function openCodeAuthPath(env: Environment = process.env): string {
@@ -80,6 +94,7 @@ export function parseConfig(env: Environment = process.env): JevConfig {
     baseUrl,
     timeoutMs: positiveInt(env.JEV_TIMEOUT_MS, DEFAULT_TIMEOUT_MS),
     maxStateChars: positiveInt(env.JEV_MAX_STATE_CHARS, DEFAULT_MAX_STATE_CHARS),
+    safetyGate: parseSafetyGateMode(env.JEV_SAFETY_GATE),
     ...(apiKey ? { apiKey } : {}),
   };
 }

@@ -69,12 +69,15 @@ export type JevResult = JevSuccess | JevFailure;
 
 export type JevProvider = "opencode" | "typesafe";
 
+export type SafetyGateMode = "off" | "deny" | "ask";
+
 export type JevConfig = {
   readonly provider: JevProvider;
   readonly model: string;
   readonly baseUrl: string;
   readonly timeoutMs: number;
   readonly maxStateChars: number;
+  readonly safetyGate?: SafetyGateMode;
   readonly apiKey?: string;
 };
 

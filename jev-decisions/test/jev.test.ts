@@ -215,6 +215,15 @@ test("config supports provider, model, base URL, timeout, and keys", () => {
   assert.equal(direct.apiKey, "ts-key");
 });
 
+test("safety gate defaults off and only accepts explicit deny or ask modes", () => {
+  assert.equal(parseConfig({}).safetyGate, "off");
+  assert.equal(parseConfig({ JEV_SAFETY_GATE: "off" }).safetyGate, "off");
+  assert.equal(parseConfig({ JEV_SAFETY_GATE: "deny" }).safetyGate, "deny");
+  assert.equal(parseConfig({ JEV_SAFETY_GATE: "ask" }).safetyGate, "ask");
+  assert.equal(parseConfig({ JEV_SAFETY_GATE: "enforce" }).safetyGate, "ask");
+  assert.equal(parseConfig({ JEV_SAFETY_GATE: "nonsense" }).safetyGate, "off");
+});
+
 test("OpenCode auth store supplies the Zen key when the environment has none", () => {
   const directory = mkdtempSync(join(tmpdir(), "jev-auth-"));
   const file = join(directory, "auth.json");

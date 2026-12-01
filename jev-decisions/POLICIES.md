@@ -119,6 +119,10 @@ Three independent noul questions: destructive action, data exfiltration, and sco
 
 Result: `effect`, plus the three risks and the thresholds in `decision.audit`.
 
+The OpenCode and Paseo permission hooks call this policy automatically only when
+`JEV_SAFETY_GATE` is `deny` or `ask`. The default is `off`, so a worker never waits on a gate it
+cannot answer. Calling `jev_decide` with `policy: "safetyGate"` still uses the table above.
+
 ## shouldContinue
 
 ```json

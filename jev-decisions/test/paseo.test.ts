@@ -135,6 +135,7 @@ test("jevEnv copies only supported overrides", () => {
       JEV_BASE_URL: "http://127.0.0.1:43117",
       JEV_TIMEOUT_MS: "900",
       JEV_MAX_STATE_CHARS: "8000",
+      JEV_SAFETY_GATE: "deny",
       UNRELATED: "ignored",
     }),
     {
@@ -143,6 +144,7 @@ test("jevEnv copies only supported overrides", () => {
       JEV_BASE_URL: "http://127.0.0.1:43117",
       JEV_TIMEOUT_MS: "900",
       JEV_MAX_STATE_CHARS: "8000",
+      JEV_SAFETY_GATE: "deny",
     },
   );
 });
@@ -182,4 +184,18 @@ test("permission gate fails open when the decision throws", async () => {
     throw new Error("network down");
   });
   assert.equal(denied, undefined);
+});
+
+test("permission gate off mode skips the decision entirely", async () => {
+  let calls = 0;
+  const response = await gatePermission(
+    permissionRequest(),
+    async () => {
+      calls += 1;
+      return decision("deny");
+    },
+    "off",
+  );
+  assert.equal(response, undefined);
+  assert.equal(calls, 0);
 });
